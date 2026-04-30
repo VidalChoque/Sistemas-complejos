@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío: Optimización de Dieta en Aves Neotropicales - Métodos Numéricos</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/numeric@1.2.6/numeric-1.2.6.min.js"></script>
+</head>
+<body>
+    <!-- Encabezado Principal -->
+    <header class="main-header">
+        <div class="header-content">
+            <h1>🔬 Desafío de Métodos Numéricos</h1>
+            <h2>Optimización de Dieta y Metabolismo en Aves Neotropicales</h2>
+            <p class="header-subtitle">Resolución de sistemas lineales mediante métodos directos e iterativos</p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="container">
+        <!-- Sección de Contexto Biológico -->
+        <section class="section" id="contexto">
+            <h2 class="section-title">📚 1. Contexto Biológico y Definición de Variables</h2>
+            <div class="context-grid">
+                <div class="context-card">
+                    <h3>Variables del Sistema (x₁, x₂, x₃)</h3>
+                    <ul>
+                        <li><strong>x₁:</strong> Gramos diarios de Proteínas requeridas</li>
+                        <li><strong>x₂:</strong> Gramos diarios de Lípidos requeridos</li>
+                        <li><strong>x₃:</strong> Gramos diarios de Carbohidratos requeridos</li>
+                    </ul>
+                </div>
+                <div class="context-card">
+                    <h3>Vector de Requerimientos (b)</h3>
+                    <p>Representa la demanda total diaria de cada macronutriente para mantener la homeostasis en diferentes estados ambientales.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Escenarios -->
+        <section class="section" id="escenarios">
+            <h2 class="section-title">🔢 2. Definición de los Tres Escenarios Matemáticos</h2>
+            
+            <div class="scenario-tabs">
+                <button class="tab-button active" onclick="switchScenario('ideal')">🏞️ Caso Ideal</button>
+                <button class="tab-button" onclick="switchScenario('stress')">⚡ Bajo Estrés</button>
+                <button class="tab-button" onclick="switchScenario('malcond')">⚠️ Mal Condicionado</button>
+                <button class="tab-button" onclick="switchScenario('custom')">🔧 Personalizado</button>
+            </div>
+
+            <!-- Caso Ideal -->
+            <div class="scenario-content active" id="scenario-ideal">
+                <div class="scenario-header">
+                    <h3>🏞️ Caso 1: Escenario Ideal</h3>
+                    <span class="badge badge-success">Bien Condicionado</span>
+                </div>
+                <div class="matrix-display">
+                    <div class="matrix-equation">
+                        <div class="matrix-bracket">
+                            <div class="matrix">
+                                <div class="matrix-row"><span>15</span><span>10</span><span>5</span></div>
+                                <div class="matrix-row"><span>12</span><span>20</span><span>8</span></div>
+                                <div class="matrix-row"><span>8</span><span>12</span><span>25</span></div>
+                            </div>
+                        </div>
+                        <span class="matrix-times">×</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>x₁</div>
+                                <div>x₂</div>
+                                <div>x₃</div>
+                            </div>
+                        </div>
+                        <span class="matrix-equals">=</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>45</div>
+                                <div>50</div>
+                                <div>60</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="scenario-description">
+                    <strong>Interpretación Biológica:</strong> El ave dispone de fuentes claras y diferenciadas de nutrientes 
+                    (semillas, insectos y frutas específicas). La matriz es diagonal dominante, lo que garantiza estabilidad 
+                    numérica y convergencia rápida de todos los métodos.
+                </p>
+                
+                <!-- Solución Exacta del Caso Ideal -->
+                <div class="exact-solution">
+                    <h4>Solución Exacta:</h4>
+                    <div class="solution-display">
+                        <div class="solution-variable">
+                            <span class="var-name">x₁ (Proteínas)</span>
+                            <span class="var-value" id="exact-x1-ideal">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₂ (Lípidos)</span>
+                            <span class="var-value" id="exact-x2-ideal">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₃ (Carbohidratos)</span>
+                            <span class="var-value" id="exact-x3-ideal">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso Bajo Estrés -->
+            <div class="scenario-content" id="scenario-stress">
+                <div class="scenario-header">
+                    <h3>⚡ Caso 2: Escenario Bajo Estrés (Migración)</h3>
+                    <span class="badge badge-warning">Magnitudes Extremas</span>
+                </div>
+                <div class="matrix-display">
+                    <div class="matrix-equation">
+                        <div class="matrix-bracket">
+                            <div class="matrix">
+                                <div class="matrix-row"><span>1500</span><span>1000</span><span>200</span></div>
+                                <div class="matrix-row"><span>1200</span><span>2000</span><span>1000</span></div>
+                                <div class="matrix-row"><span>800</span><span>1200</span><span>2500</span></div>
+                            </div>
+                        </div>
+                        <span class="matrix-times">×</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>x₁</div>
+                                <div>x₂</div>
+                                <div>x₃</div>
+                            </div>
+                        </div>
+                        <span class="matrix-equals">=</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>4500</div>
+                                <div>5000</div>
+                                <div>6000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="scenario-description">
+                    <strong>Interpretación Biológica:</strong> Durante la migración, el metabolismo del ave se acelera 
+                    aproximadamente 100 veces. Las magnitudes extremas ponen a prueba la precisión de los algoritmos 
+                    iterativos frente a la tolerancia de 10⁻⁶.
+                </p>
+                
+                <!-- Solución Exacta del Caso Estrés -->
+                <div class="exact-solution">
+                    <h4>Solución Exacta:</h4>
+                    <div class="solution-display" id="exact-solution-stress">
+                        <div class="solution-variable">
+                            <span class="var-name">x₁ (Proteínas)</span>
+                            <span class="var-value" id="exact-x1-stress">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₂ (Lípidos)</span>
+                            <span class="var-value" id="exact-x2-stress">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₃ (Carbohidratos)</span>
+                            <span class="var-value" id="exact-x3-stress">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso Mal Condicionado -->
+            <div class="scenario-content" id="scenario-malcond">
+                <div class="scenario-header">
+                    <h3>⚠️ Caso 3: Escenario Mal Condicionado</h3>
+                    <span class="badge badge-danger">Hiperplanos Casi Paralelos</span>
+                </div>
+                <div class="matrix-display">
+                    <div class="matrix-equation">
+                        <div class="matrix-bracket">
+                            <div class="matrix">
+                                <div class="matrix-row"><span>1</span><span>1.0001</span><span>5</span></div>
+                                <div class="matrix-row"><span>2</span><span>2.0001</span><span>1</span></div>
+                                <div class="matrix-row"><span>3</span><span>3.0001</span><span>2</span></div>
+                            </div>
+                        </div>
+                        <span class="matrix-times">×</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>x₁</div>
+                                <div>x₂</div>
+                                <div>x₃</div>
+                            </div>
+                        </div>
+                        <span class="matrix-equals">=</span>
+                        <div class="matrix-bracket">
+                            <div class="matrix-vector">
+                                <div>6</div>
+                                <div>6.0003</div>
+                                <div>8</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="scenario-description">
+                    <strong>Interpretación Biológica:</strong> El ave intenta obtener nutrientes de dos tipos de bayas 
+                    casi idénticas en composición. El determinante es cercano a cero (≈ 0.0001), haciendo que el sistema 
+                    sea extremadamente sensible a pequeños cambios. Métodos como Jacobi fallarán en converger.
+                </p>
+                
+                <!-- Solución Exacta del Caso Mal Condicionado -->
+                <div class="exact-solution">
+                    <h4>Solución Exacta:</h4>
+                    <div class="solution-display" id="exact-solution-malcond">
+                        <div class="solution-variable">
+                            <span class="var-name">x₁ (Proteínas)</span>
+                            <span class="var-value" id="exact-x1-malcond">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₂ (Lípidos)</span>
+                            <span class="var-value" id="exact-x2-malcond">Cargando...</span>
+                        </div>
+                        <div class="solution-variable">
+                            <span class="var-name">x₃ (Carbohidratos)</span>
+                            <span class="var-value" id="exact-x3-malcond">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso Personalizado -->
+            <div class="scenario-content" id="scenario-custom">
+                <div class="scenario-header">
+                    <h3>🔧 Caso Personalizado</h3>
+                    <span class="badge badge-info">Modifica los valores</span>
+                </div>
+                <div class="custom-inputs">
+                    <h4>Matriz A (Coeficientes)</h4>
+                    <div class="custom-matrix">
+                        <div class="custom-row">
+                            <input type="number" id="a11" value="1" step="any">
+                            <input type="number" id="a12" value="2" step="any">
+                            <input type="number" id="a13" value="3" step="any">
+                        </div>
+                        <div class="custom-row">
+                            <input type="number" id="a21" value="2" step="any">
+                            <input type="number" id="a22" value="3" step="any">
+                            <input type="number" id="a23" value="1" step="any">
+                        </div>
+                        <div class="custom-row">
+                            <input type="number" id="a31" value="3" step="any">
+                            <input type="number" id="a32" value="1" step="any">
+                            <input type="number" id="a33" value="2" step="any">
+                        </div>
+                    </div>
+                    <h4>Vector b (Requerimientos)</h4>
+                    <div class="custom-vector">
+                        <div class="custom-row">
+                            <input type="number" id="b1" value="6" step="any">
+                        </div>
+                        <div class="custom-row">
+                            <input type="number" id="b2" value="6" step="any">
+                        </div>
+                        <div class="custom-row">
+                            <input type="number" id="b3" value="6" step="any">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Métodos y Cálculos -->
+        <section class="section" id="metodos">
+            <h2 class="section-title">⚙️ 3. Implementación de Algoritmos</h2>
+            
+            <div class="method-controls">
+                <label for="tolerance">Tolerancia:</label>
+                <input type="number" id="tolerance" value="1e-6" step="any" min="1e-15" max="0.1">
+                <label for="maxIter">Máx. Iteraciones:</label>
+                <input type="number" id="maxIter" value="1000" min="10" max="10000">
+                <label for="omega">ω (SOR):</label>
+                <input type="number" id="omega" value="1.2" step="0.05" min="0.1" max="2.0">
+                <button class="btn-primary" onclick="runAllMethods()">🚀 Ejecutar Todos los Métodos</button>
+            </div>
+
+            <!-- Tabla Comparativa -->
+            <div class="table-container">
+                <h3 id="table-title">Cuadro 1: Comparativa de eficiencia de los métodos (Tolerancia 10⁻⁶)</h3>
+                <table class="comparison-table" id="comparisonTable">
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Iter. (Ideal)</th>
+                            <th>Iter. (Stress)</th>
+                            <th>Iter. (Mal C.)</th>
+                            <th>Conv. (S/N)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td><strong>Jacobi</strong></td>
+                            <td id="jacobi-ideal">-</td>
+                            <td id="jacobi-stress">-</td>
+                            <td id="jacobi-malcond">-</td>
+                            <td id="jacobi-conv">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gauss-Seidel</strong></td>
+                            <td id="gs-ideal">-</td>
+                            <td id="gs-stress">-</td>
+                            <td id="gs-malcond">-</td>
+                            <td id="gs-conv">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SOR</strong></td>
+                            <td id="sor-ideal">-</td>
+                            <td id="sor-stress">-</td>
+                            <td id="sor-malcond">-</td>
+                            <td id="sor-conv">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Grad. Conj. Prec.</strong></td>
+                            <td id="cgp-ideal">-</td>
+                            <td id="cgp-stress">-</td>
+                            <td id="cgp-malcond">-</td>
+                            <td id="cgp-conv">-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Factorización LU</strong></td>
+                            <td colspan="3" style="text-align:center;">Método Directo (Solución Exacta)</td>
+                            <td style="color: green;">S (Siempre)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resultados Detallados -->
+            <div class="results-detail" id="resultsDetail">
+                <h3>Resultados Detallados por Método</h3>
+                <div id="detailedResults"></div>
+            </div>
+        </section>
+
+        <!-- Sección de Visualización -->
+        <section class="section" id="visualizacion">
+            <h2 class="section-title">📊 4. Visualización de Planos (n=3)</h2>
+            <div class="plot-controls">
+                <label for="plotScenario">Seleccionar Escenario:</label>
+                <select id="plotScenario" onchange="updatePlot()">
+                    <option value="ideal">Caso Ideal</option>
+                    <option value="stress">Bajo Estrés</option>
+                    <option value="malcond">Mal Condicionado</option>
+                </select>
+            </div>
+            <div class="plot-container">
+                <div id="plot3D" style="width:100%; height:500px;"></div>
+            </div>
+        </section>
+
+        <!-- Sección de Análisis e Interpretación -->
+        <section class="section" id="analisis">
+            <h2 class="section-title">📝 5. Análisis de Resultados e Interpretación Biológica</h2>
+            
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>🏞️ Caso Ideal</h3>
+                    <p>En un escenario donde las fuentes de alimento son nutricionalmente distintas (matriz diagonal dominante), 
+                    todos los métodos convergen eficientemente. Biológicamente, esto representa un ecosistema con diversidad 
+                    de recursos donde el ave puede equilibrar su dieta de manera óptima y predecible.</p>
+                </div>
+                
+                <div class="analysis-card">
+                    <h3>⚡ Caso Bajo Estrés</h3>
+                    <p>Durante la migración, el metabolismo acelerado (magnitudes 100x mayores) genera un sistema numéricamente 
+                    más demandante. La precisión de los métodos iterativos se pone a prueba, pero dado que la estructura de la 
+                    matriz se mantiene bien condicionada, los algoritmos robustos como SOR y Gradiente Conjugado Precondicionado 
+                    mantienen su eficacia. Biológicamente, el ave necesita consumir mayores cantidades pero de fuentes igualmente 
+                    diferenciadas.</p>
+                </div>
+                
+                <div class="analysis-card">
+                    <h3>⚠️ Caso Mal Condicionado</h3>
+                    <p>Cuando dos fuentes de alimento son casi idénticas (como dos variedades de bayas), el sistema se vuelve 
+                    extremadamente sensible. Pequeñas variaciones en la ingesta generan grandes cambios en las cantidades 
+                    necesarias de cada fuente. Esto refleja un escenario biológico real donde el ave no puede distinguir 
+                    efectivamente entre dos recursos similares, lo que puede llevar a deficiencias nutricionales. Los métodos 
+                    iterativos tradicionales como Jacobi fallan estrepitosamente, mientras que el Gradiente Conjugado 
+                    Precondicionado demuestra su superioridad al manejar este mal condicionamiento.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Documentación Técnica -->
+        <section class="section" id="documentacion">
+            <h2 class="section-title">📖 6. Documentación de Algoritmos Implementados</h2>
+            
+            <div class="doc-container">
+                <div class="doc-tabs">
+                    <button class="doc-tab active" onclick="showDoc('lu')">Factorización LU</button>
+                    <button class="doc-tab" onclick="showDoc('jacobi')">Jacobi</button>
+                    <button class="doc-tab" onclick="showDoc('gs')">Gauss-Seidel</button>
+                    <button class="doc-tab" onclick="showDoc('sor')">SOR</button>
+                    <button class="doc-tab" onclick="showDoc('cgp')">Grad. Conj. Prec.</button>
+                </div>
+                
+                <!-- Documentación LU - CORREGIDO -->
+                <div class="doc-content active" id="doc-lu">
+                    <h3>Factorización LU con Pivoteo Parcial</h3>
+                    <p>Descompone la matriz A en el producto de una matriz triangular inferior L y una triangular superior U: <strong>A = LU</strong>.</p>
+                    <p><strong>Complejidad:</strong> O(n³/3)</p>
+                    <p><strong>Ventajas:</strong> Solución exacta (salvo errores de redondeo). Método directo, no iterativo.</p>
+                    <pre><code>function luSolve(A, b) {
+    // Descomposición LU con pivoteo parcial
+    const n = A.length;
+    const L = Array.from({length: n}, () =&gt; Array(n).fill(0));
+    const U = Array.from({length: n}, () =&gt; Array(n).fill(0));
+    const P = Array.from({length: n}, (_, i) =&gt; i);
+    
+    // Copia de A para modificar
+    const Ac = A.map(row =&gt; [...row]);
+    
+    for (let k = 0; k &lt; n; k++) {
+        // Pivoteo parcial
+        let max = Math.abs(Ac[k][k]);
+        let maxRow = k;
+        for (let i = k + 1; i &lt; n; i++) {
+            if (Math.abs(Ac[i][k]) &gt; max) {
+                max = Math.abs(Ac[i][k]);
+                maxRow = i;
+            }
+        }
+        // Intercambio de filas
+        [Ac[k], Ac[maxRow]] = [Ac[maxRow], Ac[k]];
+        [P[k], P[maxRow]] = [P[maxRow], P[k]];
+        
+        U[k][k] = Ac[k][k];
+        for (let i = k + 1; i &lt; n; i++) {
+            L[i][k] = Ac[i][k] / U[k][k];
+            U[k][i] = Ac[k][i];
+        }
+        for (let i = k + 1; i &lt; n; i++) {
+            for (let j = k + 1; j &lt; n; j++) {
+                Ac[i][j] -= L[i][k] * U[k][j];
+            }
+        }
+    }
+    // ... resolución mediante sustitución hacia adelante y atrás
+}</code></pre>
+                </div>
+                
+                <!-- Documentación Jacobi -->
+                <div class="doc-content" id="doc-jacobi">
+                    <h3>Método de Jacobi</h3>
+                    <p>Método iterativo que descompone A = D + L + U, donde D es la diagonal, L triangular inferior estricta y U triangular superior estricta.</p>
+                    <p><strong>Fórmula de iteración:</strong> x<sup>(k+1)</sup> = D⁻¹(b - (L+U)x<sup>(k)</sup>)</p>
+                    <p><strong>Condición de convergencia:</strong> La matriz debe ser estrictamente diagonal dominante.</p>
+                    <pre><code>x_i^(k+1) = (b_i - Σ_{j≠i} a_{ij}·x_j^(k)) / a_{ii}</code></pre>
+                </div>
+                
+                <!-- Documentación Gauss-Seidel -->
+                <div class="doc-content" id="doc-gs">
+                    <h3>Método de Gauss-Seidel</h3>
+                    <p>Mejora de Jacobi que utiliza los valores más recientes en cada cálculo.</p>
+                    <p><strong>Fórmula de iteración:</strong> x<sup>(k+1)</sup> = (D+L)⁻¹(b - Ux<sup>(k)</sup>)</p>
+                    <p><strong>Ventaja:</strong> Converge aproximadamente el doble de rápido que Jacobi para matrices bien condicionadas.</p>
+                    <pre><code>x_i^(k+1) = (b_i - Σ_{j&lt;i} a_{ij}·x_j^(k+1) - Σ_{j&gt;i} a_{ij}·x_j^(k)) / a_{ii}</code></pre>
+                </div>
+                
+                <!-- Documentación SOR -->
+                <div class="doc-content" id="doc-sor">
+                    <h3>Método de Sobrerrelajación Sucesiva (SOR)</h3>
+                    <p>Generalización de Gauss-Seidel con un factor de relajación ω para acelerar la convergencia.</p>
+                    <p><strong>Fórmula:</strong> xᵢ<sup>(k+1)</sup> = (1-ω)xᵢ<sup>(k)</sup> + ω·xᵢ<sup>GS</sup></p>
+                    <p><strong>Parámetro óptimo:</strong> ω ∈ (0, 2). ω = 1 equivale a Gauss-Seidel. ω &gt; 1 acelera la convergencia para sistemas bien condicionados.</p>
+                </div>
+                
+                <!-- Documentación Gradiente Conjugado Precondicionado -->
+                <div class="doc-content" id="doc-cgp">
+                    <h3>Gradiente Conjugado Precondicionado</h3>
+                    <p>Basado en el artículo de Suñagua y Oliveira (psunagua_gcp.pdf). Utiliza un precondicionador para transformar el sistema Ax=b en Mx=b donde M está mejor condicionada.</p>
+                    <p><strong>Precondicionador utilizado:</strong> M = diag(A)⁻¹ (precondicionador de Jacobi)</p>
+                    <p><strong>Ventaja clave:</strong> Converge en a lo sumo n iteraciones para matrices simétricas definidas positivas, y maneja excepcionalmente bien el mal condicionamiento.</p>
+                    <pre><code>// Algoritmo 2 del artículo
+r₀ = b - Ax₀
+M = diag(A)  // Precondicionador de Jacobi
+Resolver Mz₀ = r₀
+p₁ = z₀
+Para k = 1, 2, ...:
+    αₖ = (rₖ₋₁ᵀzₖ₋₁) / (pₖᵀApₖ)
+    xₖ = xₖ₋₁ + αₖpₖ
+    rₖ = rₖ₋₁ - αₖApₖ
+    Resolver Mzₖ = rₖ
+    βₖ = (rₖᵀzₖ) / (rₖ₋₁ᵀzₖ₋₁)
+    pₖ₊₁ = zₖ + βₖpₖ</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>🔬 Desafío de Métodos Numéricos - Optimización de Dieta en Aves Neotropicales</p>
+            <p>Implementación de métodos directos e iterativos para resolución de sistemas lineales</p>
+            <p class="footer-note">© 2026 - Proyecto Académico | Univ: Vidal Choque Copa</p>
+        </div>
+    </footer>
+
+    <!-- Script Principal -->
+    <script src="script.js"></script>
+</body>
+</html>
